@@ -1,10 +1,10 @@
-![AstraF0: GPT-Astra Is All You Need to Train a Pitch Estimator](https://raw.githubusercontent.com/KdaiP/AstraF0/main/assets/banner.jpg)
+![AstraF0: GPT-Astra Is All You Need to Train a Pitch Estimator](assets/banner.jpg)
 
 **AstraF0** is a fast, lightweight, and robust fundamental frequency (F0) estimator designed for high accuracy with minimal computational overhead. It combines a compact neural architecture, large-scale real-world training data, and AI-assisted data curation and refinement to achieve accurate pitch estimation across both clean and challenging acoustic conditions, including background noise, musical accompaniment, vocal harmonies, and overlapping vocals. 
 
 ## Highlights
 
-- **Compact Architecture and Multi-Objective Training.** Inspired by [FCPE](https://github.com/CNChTu/FCPE) and [DDSP-SVC](https://github.com/yxlllc/DDSP-SVC), AstraF0 adopts the **[LynxNet2](https://github.com/yxlllc/DDSP-SVC/blob/6.3/reflow/lynxnet2.py)** backbone to balance parameter efficiency with strong modeling capacity. A **4× temporal downsampling** strategy further reduces computational cost while expanding the effective receptive field. Notably, this design not only accelerates inference but also **outperforms its non-downsampled counterpart in pitch estimation accuracy**. Beyond FCPE's original loss, we used GPT6.3-Astra to design **13 auxiliary losses** covering pitch accuracy, octave-error suppression, false-voicing rejection, voiced recall, and more, improving overall accuracy while reducing false positives across both clean and complex acoustic scenarios.
+- **Compact Architecture and Multi-Objective Training..** Inspired by [FCPE](https://github.com/CNChTu/FCPE) and [DDSP-SVC](https://github.com/yxlllc/DDSP-SVC), AstraF0 adopts the **[LynxNet2](https://github.com/yxlllc/DDSP-SVC/blob/6.3/reflow/lynxnet2.py)** backbone to balance parameter efficiency with strong modeling capacity. A **4× temporal downsampling** strategy further reduces computational cost while expanding the effective receptive field. Notably, this design not only accelerates inference but also **outperforms its non-downsampled counterpart in pitch estimation accuracy**. Beyond FCPE's original loss, we used GPT6.3-Astra to design **13 auxiliary losses** covering pitch accuracy, octave-error suppression, false-voicing rejection, voiced recall, and more, improving overall accuracy while reducing false positives across both clean and complex acoustic scenarios.
 
 - **Large-Scale Real-World Data with Ensemble Supervision.** Rather than relying primarily on limited annotated datasets or DDSP-based synthetic audio, AstraF0 leverages **5,000 hours of real-world audio** for training. We use GPT6.3-Astra to  filter out problematic samples containing overlapping vocals, delay effects, and other acoustic artifacts. High-quality F0 and voiced/unvoiced (V/UV) pseudo-labels are constructed by aggregating predictions from seven complementary pitch estimation methods: [RMVPE](https://github.com/Dream-High/RMVPE), [FCPE](https://github.com/CNChTu/FCPE), [RobPitch](https://github.com/xinshengwang/robpitch), [SwiftF0](https://github.com/lars76/swift-f0), [Praat](https://praat.org/manual/how_to_choose_a_pitch_analysis_method.html), [DIO](https://github.com/mmorise/World/blob/master/src/dio.cpp), and [Harvest](https://github.com/mmorise/World/blob/master/src/harvest.cpp). The aggregation rules underwent **7 rounds of iterative refinement** using GPT6.3-Astra to fix voiced/unvoiced misclassifications, octave errors, short-term pitch jumps, and weak note tails, as well as to perform cent-level fine-tuning—with remaining errors individually corrected by GPT6.3-Astra.
 
@@ -14,14 +14,14 @@
 
 | Tracker | [pitch-benchmark F1@50](#lars76-pitch-benchmark) ↑ | Parameters (M) ↓ | GFLOPs / s of audio ↓ | CPU speed, 1 thread (× real time) ↑ |
 | :--- | ---: | ---: | ---: | ---: |
-| **[AstraF0](https://github.com/KdaiP/AstraF0)** | **78.46** | 1.080 | **0.136** | **246.42×** |
+| **[AstraF0](./)** | **78.46** | 1.080 | **0.136** | **246.42×** |
 | [SwiftF0](https://github.com/lars76/swift-f0) | 78.10 | **0.014** | 0.288 | 101.98× |
 | [RMVPE](https://github.com/Dream-High/RMVPE) | 76.80 | 91.996 | 7.345 | 10.80× |
 | [RobPitch](https://github.com/xinshengwang/robpitch) | 74.89 | 8.819 | 1.763 | 56.34× |
 | [FCPE](https://github.com/CNChTu/FCPE) | 72.80 | 10.833 | 2.161 | 32.11× |
 | [TorchCREPE](https://github.com/maxrmorrison/torchcrepe) | 69.16 | 22.240 | 282.287 | 0.19× |
 
-![Pitch F1 at 50 cents across clean vocals, backing tracks, complex mixes, simulated stems, and harmony with noise](https://raw.githubusercontent.com/KdaiP/AstraF0/main/assets/comparison.jpg)
+![Pitch F1 at 50 cents across clean vocals, backing tracks, complex mixes, simulated stems, and harmony with noise](assets/comparison.jpg)
 
 See [Detailed benchmarks](#detailed-benchmarks) for per-dataset and per-condition results.
 
@@ -76,7 +76,7 @@ The model architecture, loss function, and decoding method build on [FCPE](https
 
 **Architecture.** The model uses a 2D convolutional prenet. In our experiments, it was markedly more accurate than 1D convolutional prenets of equal or even higher computational cost. The backbone is based on LynxNet2: features are first downsampled 4× in time and processed by a stack of LynxNet2 blocks, then upsampled back to the original 100 Hz frame rate and refined by additional LynxNet2 blocks.
 
-![AstraF0 architecture: a Stem2D prenet, four LynxNet2 blocks at 4× reduced frame rate, upsampling with a skip connection, and three LynxNet2 blocks that output pitch logits](https://raw.githubusercontent.com/KdaiP/AstraF0/main/assets/structure.jpg)
+![AstraF0 architecture: a Stem2D prenet, four LynxNet2 blocks at 4× reduced frame rate, upsampling with a skip connection, and three LynxNet2 blocks that output pitch logits](assets/structure.jpg)
 
 **Loss function.** The main loss follows FCPE and RMVPE: binary cross-entropy (BCE) against Gaussian-blurred soft labels, which gave clearly better accuracy than the alternatives we tried. GPT6.3-Astra also introduced auxiliary losses during experimentation. The main loss is defined as follows. For frame $t$ and pitch bin $i$, let $p_{t,i}$ be the predicted probability, $c_i$ the bin position in cents, $c_t = 1200\log_2(f_{0,t}/10)$ the reference pitch in cents, and $v_t \in \{0,1\}$ the reference voicing. With $\sigma = 15$ cents, $K = 360$ bins, and $N$ valid frames:
 
@@ -112,7 +112,7 @@ $$
 
 ### Pitch range
 
-![Raw pitch accuracy on synthesized vowels at 337 frequencies from 20 to 2,560 Hz](https://raw.githubusercontent.com/KdaiP/AstraF0/main/assets/range.jpg)
+![Raw pitch accuracy on synthesized vowels at 337 frequencies from 20 to 2,560 Hz](assets/range.jpg)
 
 | Model | Maximum range (Hz) | Span (semitones) |
 | --- | ---: | ---: |
@@ -540,4 +540,4 @@ We applied the same four conditions to speech recordings. The table shows AstraF
 
 ## License
 
-The [MIT License](https://github.com/KdaiP/AstraF0/blob/main/LICENSE) covers both the code and the bundled model weights.
+The [MIT License](LICENSE) covers both the code and the bundled model weights.
