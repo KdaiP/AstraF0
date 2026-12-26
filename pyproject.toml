@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "AstraF0"
+version = "0.1.0"
+description = "Fast, lightweight vocal pitch (F0) estimation with PyTorch"
+authors = [{ name = "KdaiP" }]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "torchaudio>=2.4", "torchcodec"]
+keywords = [
+    "pitch-estimation",
+    "pitch-tracking",
+    "f0",
+    "audio",
+    "singing-voice",
+    "pytorch",
+    "music-information-retrieval",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+]
+
+[project.urls]
+Homepage = "https://github.com/KdaiP/AstraF0"
+Repository = "https://github.com/KdaiP/AstraF0"
+Issues = "https://github.com/KdaiP/AstraF0/issues"
+
+[project.scripts]
+astraf0 = "astraf0.__main__:main"
+
+[tool.setuptools]
+packages = ["astraf0"]
+
+[tool.setuptools.package-data]
+astraf0 = ["astraf0.pt"]
