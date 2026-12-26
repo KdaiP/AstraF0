@@ -1,5 +1,10 @@
 ![AstraF0: GPT-Astra Is All You Need to Train a Pitch Estimator](assets/banner.jpg)
 
+[![PyPI](https://img.shields.io/pypi/v/astraf0?logo=pypi&logoColor=white)](https://pypi.org/project/astraf0/)
+[![GitHub](https://img.shields.io/badge/GitHub-AstraF0-181717?logo=github)](https://github.com/KdaiP/AstraF0)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 **AstraF0** is a fast, lightweight, and robust fundamental frequency (F0) estimator designed for high accuracy with minimal computational overhead. It combines a compact neural architecture, large-scale real-world training data, and AI-assisted data curation and refinement to achieve accurate pitch estimation across both clean and challenging acoustic conditions, including background noise, musical accompaniment, vocal harmonies, and overlapping vocals. 
 
 ## Highlights
